@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Simulados de 20 questões para Agente Administrativo da PRF, com correção imediata e histórico por perfil.">
+  <title>Simulado PRF</title>
+  <style>
+    :root { font-family: "Segoe UI", system-ui, sans-serif; color: #19263d; background: #f3f6fc; line-height: 1.55; color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #4658d6; outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .wrap { width: min(100% - 2rem, 45rem); margin-inline: auto; }
+    .mast { background: #182544; color: #fff; border-bottom: 4px solid #8392ff; }
+    .mast .wrap { padding: 1.55rem 0 1.7rem; }
+    h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.15rem); letter-spacing: -.035em; line-height: 1.2; }
+    .mast p { margin: .35rem 0 0; color: #d3ddf4; }
+    main { padding-block: clamp(1.25rem, 5vw, 2.7rem); }
+    .progress-text { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; color: #465474; font-weight: 650; font-size: .92rem; }
+    progress { appearance: none; width: 100%; height: .5rem; display: block; border: 0; border-radius: 1rem; overflow: hidden; margin: .55rem 0 1.15rem; background: #dae1f4; }
+    progress::-webkit-progress-bar { background: #dae1f4; }
+    progress::-webkit-progress-value { background: #4458ce; }
+    progress::-moz-progress-bar { background: #4458ce; }
+    .card { padding: clamp(1rem, 5vw, 2.2rem); background: white; border: 1px solid #dbe3f1; border-radius: 1.15rem; box-shadow: 0 12px 35px #253c6a0a; }
+    h2 { margin: 0; font-size: clamp(1.25rem, 4vw, 1.8rem); letter-spacing: -.02em; line-height: 1.3; }
+    .hint { margin: .65rem 0 1.15rem; color: #53617a; }
+    .answers { display: grid; gap: .65rem; }
+    .option { display: flex; align-items: center; gap: .8rem; padding: .68rem .85rem; min-height: 3.5rem; text-align: left; border: 1px solid #d8e0f1; border-radius: .65rem; background: #f9fbff; color: #1b2942; width: 100%; }
+    .option:hover:not(:disabled) { border-color: #6777db; background: #eff2ff; }
+    .option:disabled { cursor: default; opacity: 1; }
+    .letter { display: grid; place-items: center; flex: 0 0 1.9rem; height: 1.9rem; border-radius: .4rem; background: #e9eefc; color: #364e95; font-weight: 750; }
+    .option.correct { background: #edf9f1; border-color: #79b896; }
+    .option.wrong { background: #fff1f0; border-color: #dc9e99; }
+    .correct .letter { color: #165c36; background: #d5efdf; }
+    .wrong .letter { color: #8b2923; background: #f9dbd8; }
+    .status { margin-left: auto; text-align: right; font-size: .81rem; font-weight: 700; }
+    .feedback { margin-top: 1.2rem; padding: .85rem 1rem; border-radius: .6rem; border-left: 4px solid; }
+    .feedback.correct { color: #16492d; background: #eff9f3; border-color: #3b9360; }
+    .feedback.wrong { color: #6f2923; background: #fff5f2; border-color: #be6258; }
+    .feedback p { margin: .3rem 0 0; }
+    .feedback:focus { outline: none; }
+    .actions { display: flex; justify-content: flex-end; margin-top: 1.15rem; }
+    .primary { background: #374bbd; color: #fff; border: 0; border-radius: .6rem; padding: .68rem 1.1rem; font-weight: 700; min-height: 2.75rem; }
+    .primary:hover { background: #283a9e; }
+    .summary-score { font-weight: 700; font-size: 1.12rem; }
+    .subtle { color: #53617a; }
+    .login-form { display: grid; gap: .85rem; max-width: 26rem; margin-top: 1rem; }
+    .login-form input { display: block; width: 100%; padding: .55rem .7rem; border: 1px solid #bfcbed; border-radius: .45rem; font: inherit; }
+    .login-form button { justify-self: start; }
+    .profiles { display: grid; grid-template-columns: repeat(auto-fit,minmax(12rem,1fr)); gap: .75rem; margin: 1rem 0; }
+    .profiles button { padding: .8rem 1rem; border-radius: .65rem; text-align: left; color: #3345a7; border: 1px solid #bdc9ee; background: #f7f9ff; font-weight: 700; }
+    .profiles button:hover, .profiles button[aria-pressed="true"] { color: #fff; background: #374bbd; border-color: #374bbd; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .8rem; }
+    .secondary { border: 1px solid #bfcbed; background: #fff; color: #3446a8; border-radius: .55rem; min-height: 2.5rem; padding: .4rem .8rem; }
+    .secondary:hover { background: #eaf0ff; }
+    #subject { margin: 0 0 .55rem; font-size: .87rem; color: #3345a7; font-weight: 700; }
+    .history { margin-top: 1rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: .65rem; }
+    th, td { text-align: left; padding: .52rem .4rem; border-bottom: 1px solid #e0e7f4; }
+    .storage-alert { border: 1px solid #b8752a; border-radius: .5rem; background: #fff7df; color: #58370d; padding: .65rem; }
+    @media (max-width: 430px) { .status { max-width: 5rem; } .actions .primary { width: 100%; } }
+  </style>
+  <script src="config.js" defer></script>
+  <script src="api.js" defer></script>
+  <script src="draw.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap">
+      <h1>Simulado PRF</h1>
+      <p>Agente Administrativo · 20 questões por tentativa</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="notice" class="storage-alert" role="alert" hidden></p>
+    <section id="login" class="card">
+      <h2 id="login-title" tabindex="-1">Entrar no simulado</h2>
+      <form id="login-form" class="login-form">
+        <label>E-mail<input id="email" type="email" autocomplete="username" required></label>
+        <label>Senha<input id="password" type="password" autocomplete="current-password" required></label>
+        <button id="login-button" class="primary" type="submit">Entrar</button>
+      </form>
+    </section>
+    <section id="setup" class="card" hidden>
+      <h2 id="setup-title" tabindex="-1">Defina sua senha</h2>
+      <form id="setup-form" class="login-form">
+        <label>Nova senha<input id="new-password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button id="setup-button" class="primary" type="submit">Salvar e entrar</button>
+      </form>
+    </section>
+    <section id="home" hidden>
+      <div class="card">
+        <div class="toolbar"><h2 id="home-title" tabindex="-1">Seu simulado</h2><button id="logout" type="button" class="secondary">Sair</button></div>
+        <p id="bank-info" class="subtle"></p>
+        <button id="start" class="primary" type="button" disabled>Iniciar tentativa</button>
+      </div>
+      <div id="history" class="card history" hidden>
+        <h2 id="history-title">Histórico</h2>
+        <p id="history-meta" class="subtle"></p>
+        <div class="table-wrap" id="history-table" hidden>
+          <table aria-labelledby="history-title">
+            <thead><tr><th scope="col">Data</th><th scope="col">Acertos</th><th scope="col">Percentual</th></tr></thead>
+            <tbody id="history-rows"></tbody>
+          </table>
+        </div>
+        <p class="subtle">O histórico acompanha seu perfil em qualquer dispositivo.</p>
+      </div>
+    </section>
+    <section id="quiz" aria-label="Questões do quiz" hidden>
+      <div class="toolbar"><span id="attempt-profile"></span><button id="pause" type="button" class="secondary">Salvar e voltar</button></div>
+      <div class="progress-text">
+        <span id="position"></span>
+        <span id="score"></span>
+      </div>
+      <progress id="progress" aria-label="Questões respondidas"></progress>
+      <div class="card">
+        <p id="subject"></p>
+        <h2 id="question" tabindex="-1"></h2>
+        <p class="hint">Selecione uma alternativa para ver a explicação.</p>
+        <div class="answers" id="answers" role="group" aria-labelledby="question"></div>
+        <div id="feedback" class="feedback" tabindex="-1" hidden></div>
+        <div class="actions" id="actions" hidden>
+          <button id="next" class="primary" type="button">Próxima questão</button>
+        </div>
+      </div>
+    </section>
+    <section id="summary" class="card" hidden>
+      <h2 id="summary-title" tabindex="-1">Quiz concluído</h2>
+      <p id="summary-score" class="summary-score"></p>
+      <p id="summary-status" class="subtle"></p>
+      <button id="history-link" class="primary" type="button">Ver histórico</button>
+    </section>
+    <noscript>Ative o JavaScript para responder ao quiz.</noscript>
+  </main>
+</body>
+</html>
