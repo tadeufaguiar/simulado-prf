@@ -64,9 +64,9 @@
     @media (max-width: 430px) { .status { max-width: 5rem; } .actions .primary { width: 100%; } }
   </style>
   <script src="config.js" defer></script>
-  <script src="api.js" defer></script>
+  <script src="api.js?v=2" defer></script>
   <script src="draw.js" defer></script>
-  <script src="quiz.js" defer></script>
+  <script src="quiz.js?v=2" defer></script>
 </head>
 <body>
   <header class="mast">
@@ -87,6 +87,7 @@
     </section>
     <section id="setup" class="card" hidden>
       <h2 id="setup-title" tabindex="-1">Defina sua senha</h2>
+      <p class="subtle">Use pelo menos 8 caracteres. Ao salvar, você confirma o link do e-mail e entra no simulado.</p>
       <form id="setup-form" class="login-form">
         <label>Nova senha<input id="new-password" type="password" autocomplete="new-password" minlength="8" required></label>
         <button id="setup-button" class="primary" type="submit">Salvar e entrar</button>

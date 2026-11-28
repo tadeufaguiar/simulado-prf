@@ -4,6 +4,7 @@ const api = (() => {
   const accountKey = "simulado-prf-session-v1";
   let session = null;
   let refreshing = null;
+  let pendingLink = null;
   const origin = quizConfig.url;
 
   try { session = JSON.parse(sessionStorage.getItem(accountKey)); } catch {}
@@ -50,17 +51,43 @@ const api = (() => {
 
   function invitation() {
     const fragment = new URLSearchParams(location.hash.slice(1));
-    if (!["invite", "recovery"].includes(fragment.get("type"))) return false;
+    const query = new URLSearchParams(location.search);
+    const type = fragment.get("type");
+    const token_hash = fragment.get("token_hash");
     const access_token = fragment.get("access_token");
     const refresh_token = fragment.get("refresh_token");
-    const expires_at = Number(fragment.get("expires_at")) || Math.floor(Date.now() / 1000) + Number(fragment.get("expires_in"));
-    history.replaceState(null, "", location.pathname + location.search);
-    if (!access_token || !refresh_token || !expires_at) return false;
+    const expires_at = Number(fragment.get("expires_at")) ||
+      Math.floor(Date.now() / 1000) + Number(fragment.get("expires_in"));
+    const hasError = fragment.has("error") || fragment.has("error_code") ||
+      query.has("error") || query.has("error_code");
+
+    if (!hasError && !["invite", "recovery"].includes(type)) return "none";
+
+    for (const name of ["error", "error_code", "error_description"]) query.delete(name);
+    const remaining = query.toString();
+    history.replaceState(null, "", location.pathname + (remaining ? "?" + remaining : ""));
+
+    if (hasError) return "invalid";
+    if (token_hash) {
+      pendingLink = {token_hash, type};
+      return "pending";
+    }
+    if (!access_token || !refresh_token || !Number.isFinite(expires_at)) return "invalid";
     keep({access_token, refresh_token, expires_at, needsPassword: true});
-    return true;
+    return "session";
   }
 
   async function setPassword(password) {
+    if (pendingLink) {
+      const value = await send("/auth/v1/verify", {method: "POST", body: pendingLink});
+      if (!value?.access_token || !value.refresh_token) throw new Error("Link de senha inválido. Solicite um novo e-mail de acesso.");
+      const expires_at = value.expires_at ?? Math.floor(Date.now() / 1000) + value.expires_in;
+      keep({...value, expires_at, needsPassword: true});
+      pendingLink = null;
+    }
+    if (!session?.needsPassword) throw new Error("Abra o link mais recente do e-mail para definir a senha.");
+    const [account] = await rows("quiz_profiles", {select: "display_name", limit: 1});
+    if (!account) throw new Error("O e-mail deste link ainda não está vinculado a um perfil do simulado.");
     await send("/auth/v1/user", {method: "PUT", body: {password}, token: await token()});
     keep({...session, needsPassword: false});
   }

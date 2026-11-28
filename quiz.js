@@ -33,7 +33,9 @@ async function act(task, control) {
       clearProfile();
       notice("Sua sessão expirou. Entre novamente para continuar.");
     } else {
-      const message = error.code === "invalid_credentials"
+      const message = error.code === "otp_expired"
+        ? "O link de senha expirou ou já foi usado. Solicite um novo e-mail de acesso."
+        : error.code === "invalid_credentials"
         ? "Confira o e-mail e a senha."
         : error.status && error.status >= 500
           ? "O banco está indisponível no momento. Tente novamente."
@@ -284,4 +286,11 @@ get("history-link").addEventListener("click", () => void act(async () => {
 }, get("history-link")));
 get("next").addEventListener("click", () => void act(next, get("next")));
 
-if (api.invitation() || api.cached()) void act(openProfile);
+const invitation = api.invitation();
+if (invitation === "pending") {
+  show("setup", "setup-title");
+} else if (invitation === "invalid") {
+  notice("O link de senha expirou ou é inválido. Solicite um novo e-mail de acesso.");
+} else if (invitation === "session" || api.cached()) {
+  void act(openProfile);
+}
